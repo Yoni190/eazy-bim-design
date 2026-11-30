@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>التراخيص والاعتمادات</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f5f7fa;
+        color: #24364c;
+        font:
+          15px Tahoma,
+          Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 850px;
+        margin: 40px auto;
+        padding: 24px;
+        background: white;
+        border: 1px solid #e1e6ed;
+        border-radius: 16px;
+      }
+      header,
+      .top,
+      .meta,
+      .bottom,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 8px;
+      }
+      p,
+      small {
+        color: #718096;
+        margin: 0;
+        line-height: 1.7;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 1px solid #d6dfe9;
+        border-radius: 8px;
+        padding: 10px 15px;
+        background: white;
+        color: #405b80;
+      }
+      button:hover {
+        background: #eef3f9;
+      }
+      .primary {
+        background: #405b80;
+        color: white;
+        border-color: #405b80;
+      }
+      .primary:hover {
+        background: #304866;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 14px;
+        margin-top: 24px;
+      }
+      .license {
+        border: 1px solid #dce3ec;
+        border-radius: 12px;
+        padding: 18px;
+      }
+      .symbol {
+        background: #edf2f8;
+        color: #405b80;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 24px;
+      }
+      .identity {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .identity strong {
+        display: block;
+        margin-bottom: 5px;
+      }
+      .meta {
+        border-block: 1px solid #edf0f4;
+        margin: 16px 0;
+        padding: 12px 0;
+      }
+      .meta div {
+        flex: 1;
+      }
+      .meta small {
+        display: block;
+        font-size: 12px;
+      }
+      .status {
+        background: #f4f5f7;
+        color: #65758b;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 11px;
+      }
+      .add {
+        min-height: 145px;
+        width: 100%;
+        border: 1px dashed #9aaec6;
+        display: grid;
+        place-content: center;
+        gap: 9px;
+        text-align: center;
+      }
+      .add b {
+        font-size: 26px;
+        font-weight: 400;
+      }
+      .tools {
+        display: flex;
+        gap: 5px;
+      }
+      .tools button {
+        padding: 6px;
+        font-size: 12px;
+      }
+      .delete {
+        color: #a33;
+      }
+      .doc {
+        font-size: 12px;
+        color: #405b80;
+      }
+      dialog {
+        width: min(480px, calc(100% - 24px));
+        border: 1px solid #dce3ec;
+        border-radius: 16px;
+        padding: 24px;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #15263b66;
+      }
+      label {
+        display: block;
+        margin-top: 15px;
+        font-size: 13px;
+      }
+      input {
+        display: block;
+        width: 100%;
+        padding: 11px;
+        margin-top: 7px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font: inherit;
+        color: inherit;
+      }
+      input:focus {
+        outline: 2px solid #8ca8cb;
+      }
+      .actions {
+        justify-content: flex-end;
+        margin-top: 22px;
+      }
+      .hint {
+        font-size: 12px;
+        margin-top: 7px;
+      }
+      @media (max-width: 520px) {
+        main {
+          margin: 12px;
+          padding: 16px;
+        }
+        header {
+          align-items: flex-start;
+        }
+        header button {
+          font-size: 12px;
+          white-space: nowrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h2>التراخيص والاعتمادات</h2>
+          <p>أضف تراخيصك واعتماداتك المهنية</p>
+        </div>
+        <button class="primary" id="new">＋ إضافة ترخيص</button>
+      </header>
+      <section class="grid" id="list"></section>
+    </main>
+    <dialog id="modal">
+      <form id="form">
+        <div class="top">
+          <h2 id="heading">إضافة ترخيص أو اعتماد</h2>
+          <button type="button" id="close" aria-label="إغلاق">×</button>
+        </div>
+        <label
+          >اسم الترخيص أو الاعتماد<input
+            name="name"
+            required
+            placeholder="مثال: الاعتماد المهني الهندسي" /></label
+        ><label
+          >الجهة المانحة<input
+            name="issuer"
+            required
+            placeholder="مثال: الهيئة السعودية للمهندسين" /></label
+        ><label
+          >رقم الترخيص<input
+            name="number"
+            placeholder="رقم الترخيص أو الاعتماد" /></label
+        ><label
+          >تاريخ الانتهاء (اختياري)<input type="date" name="expiry" /></label
+        ><label
+          >مستند الترخيص (اختياري)<input
+            type="file"
+            name="document"
+            accept=".pdf,.png,.jpg,.jpeg"
+        /></label>
+        <p class="hint" id="hint">PDF أو صورة، حتى 5 ميجابايت.</p>
+        <div class="actions">
+          <button type="button" id="cancel">إلغاء</button
+          ><button class="primary" type="submit">حفظ الترخيص</button>
+        </div>
+      </form>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        modal = $("modal"),
+        form = $("form");
+      let editing = -1;
+      const items = [
+        {
+          name: "الاعتماد المهني الهندسي",
+          issuer: "الهيئة السعودية للمهندسين",
+          number: "123456",
+          expiry: "2027-12-30",
+          file: null,
+        },
+      ];
+      function el(tag, cls, txt) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (txt !== undefined) n.textContent = txt;
+        return n;
+      }
+      function btn(txt, fn, cls) {
+        const b = el("button", cls, txt);
+        b.type = "button";
+        b.onclick = fn;
+        return b;
+      }
+      function render() {
+        const list = $("list");
+        list.replaceChildren();
+        items.forEach((x, i) => {
+          const card = el("article", "license"),
+            top = el("div", "top"),
+            identity = el("div", "identity"),
+            tools = el("div", "tools");
+          identity.append(el("strong", "", x.name), el("small", "", x.issuer));
+          tools.append(
+            btn("تعديل", () => open(i)),
+            btn(
+              "حذف",
+              () => {
+                if (confirm("هل تريد حذف هذا الترخيص؟")) {
+                  if (x.file) URL.revokeObjectURL(x.file.url);
+                  items.splice(i, 1);
+                  render();
+                }
+              },
+              "delete",
+            ),
+          );
+          top.append(el("span", "symbol", "♧"), identity, tools);
+          const meta = el("div", "meta");
+          [
+            ["رقم الترخيص", x.number || "غير محدد"],
+            ["تاريخ الانتهاء", x.expiry || "غير محدد"],
+          ].forEach(([k, v]) => {
+            const d = el("div");
+            d.append(el("small", "", k), el("span", "", v));
+            meta.append(d);
+          });
+          const bottom = el("div", "bottom");
+          bottom.append(el("span", "status", "غير متحقق منه"));
+          if (x.file) {
+            const a = el("a", "doc", "عرض المستند");
+            a.href = x.file.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            bottom.append(a);
+          } else bottom.append(el("small", "", "لا يوجد مستند"));
+          card.append(top, meta, bottom);
+          list.append(card);
+        });
+        const add = btn("", () => open(-1), "add");
+        add.append(
+          el("b", "", "＋"),
+          el("strong", "", "إضافة ترخيص أو اعتماد"),
+          el("small", "", "أضف اعتماداً إلى ملفك المهني"),
+        );
+        list.append(add);
+      }
+      function open(i) {
+        editing = i;
+        form.reset();
+        $("heading").textContent =
+          i < 0 ? "إضافة ترخيص أو اعتماد" : "تعديل الترخيص";
+        $("hint").textContent = "PDF أو صورة، حتى 5 ميجابايت.";
+        if (i >= 0) {
+          const x = items[i];
+          ["name", "issuer", "number", "expiry"].forEach(
+            (k) => (form.elements[k].value = x[k]),
+          );
+          if (x.file)
+            $("hint").textContent =
+              "المستند الحالي: " +
+              x.file.name +
+              " (اترك الحقل فارغاً للاحتفاظ به)";
+        }
+        modal.showModal();
+      }
+      $("new").onclick = () => open(-1);
+      $("close").onclick = $("cancel").onclick = () => modal.close();
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const data = new FormData(form),
+          f = form.elements.document.files[0];
+        if (
+          f &&
+          (f.size > 5 * 1024 * 1024 || !/\.(pdf|png|jpe?g)$/i.test(f.name))
+        ) {
+          alert("اختر ملف PDF أو صورة لا تتجاوز 5 ميجابايت");
+          return;
+        }
+        const old = items[editing];
+        let file = old?.file || null;
+        if (f) {
+          if (file) URL.revokeObjectURL(file.url);
+          file = { name: f.name, url: URL.createObjectURL(f) };
+        }
+        const x = { file };
+        ["name", "issuer", "number", "expiry"].forEach(
+          (k) => (x[k] = String(data.get(k)).trim()),
+        );
+        if (!x.name || !x.issuer) {
+          alert("أدخل اسم الترخيص والجهة المانحة");
+          return;
+        }
+        if (editing < 0) items.push(x);
+        else items[editing] = x;
+        modal.close();
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>
